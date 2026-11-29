@@ -128,6 +128,17 @@ export async function enviarSolicitacao(f, progresso) {
     }
   }
 
+  
+  // Se o laudo foi enviado e está pendente de validação, interrompemos o fluxo
+  // A intenção é não cadastrar dados médicos nem kit até que o laudo esteja aprovado.
+  if (progresso.documento?.statusValidacao === "PENDENTE") {
+    const erro = new EnvioFormularioError("relatório médico", "Relatório enviado com sucesso e encaminhado para análise.");
+    erro.aguardandoValidacao = true;
+    // remover applicationToken do progresso para que o chamador não mantenha a autorização temporária
+    delete progresso.applicationToken;
+    throw erro;
+  }
+
   if (!progresso.dadosMedicosOk) {
     await post("dados médicos", "/dados-medicos", {
       motivo: f.motivo,
@@ -155,12 +166,7 @@ export async function enviarSolicitacao(f, progresso) {
     });
     progresso.kitOk = true;
   }
-
-  if (progresso.documento?.statusValidacao !== "APROVADO") {
-    const erro = new EnvioFormularioError("relatório médico", "Relatório enviado com sucesso e encaminhado para análise.");
-    erro.aguardandoValidacao = true;
-    throw erro;
-  }
+  
 }
 
 /**

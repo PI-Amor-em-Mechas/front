@@ -1,0 +1,28 @@
+.patient-filters {
+  border: 1px solid #F48FB1;
+  border-radius: 10px;
+  padding: 12px;
+  background: #fff;
+}
+.patient-filters .filtros-interno {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.patient-filters input[type="search"], .patient-filters select {
+  min-height:40px;
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid #E6E6E6;
+}
+.patient-filters button {
+  background:#fff;
+  border:1px solid #E6E6E6;
+  padding: 8px 12px;
+  border-radius:8px;
+  cursor:pointer;
+}
+@media (max-width:760px) {
+  .patient-filters .filtros-interno { flex-direction:column; align-items:stretch; }
+}
