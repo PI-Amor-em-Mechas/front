@@ -1,0 +1,9 @@
+.patients-kpis .cards {
+  display: flex;
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .patients-kpis .cards {
+    flex-direction: column;
+  }
+}

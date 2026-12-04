@@ -24,20 +24,35 @@ export async function listarKits() {
   return Array.isArray(data) ? data : data?.content ?? [];
 }
 
-export async function listarPacientes(page = 0, size = 20) {
+/**
+ * listarPacientes(page, size, options)
+ * - Mantém comportamento padrão existente: sem options, inclui statusSolicitacao: "CONCLUIDA"
+ * - Para solicitar todos os status, chame com options = { includeAllStatuses: true }
+ * - Para passar filtros adicionais, use options.filters = { chave: valor }
+ */
+export async function listarPacientes(page = 0, size = 20, options = {}) {
+  const { includeAllStatuses = false, filters = {} } = options;
+  const baseParams = { page, size };
+  const statusParam = includeAllStatuses ? {} : { statusSolicitacao: "CONCLUIDA" };
+  const params = { ...baseParams, ...statusParam, ...filters };
   const { data } = await api.get("/pacientes", {
-    params: { page, size, statusSolicitacao: "CONCLUIDA" },
+    params,
     timeout: 30000,
   });
   return data;
 }
 
-export async function listarTodosPacientes(size = 100) {
-  const primeiraPagina = await listarPacientes(0, size);
+/**
+ * listarTodosPacientes(size = 100, options)
+ * - Percorre todas as páginas retornadas por listarPacientes
+ * - Aceita options que serão repassadas a listarPacientes (por exemplo includeAllStatuses)
+ */
+export async function listarTodosPacientes(size = 100, options = {}) {
+  const primeiraPagina = await listarPacientes(0, size, options);
   const totalPaginas = primeiraPagina.totalPages ?? 1;
   const paginasRestantes = await Promise.all(
     Array.from({ length: Math.max(0, totalPaginas - 1) }, (_, indice) =>
-      listarPacientes(indice + 1, size),
+      listarPacientes(indice + 1, size, options),
     ),
   );
 
