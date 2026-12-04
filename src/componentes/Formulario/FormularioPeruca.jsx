@@ -604,31 +604,37 @@ function FormularioPeruca({irParaDashboard}) {
 
        <div className={style.campoSimples}>
         Motivo para querer uma peruca do Amor *
-        <div className={style.radioGroup}>
-         <label className={style.radioOpcao}>
-          <input type="radio" name="motivo" value="quimioterapico" checked={form.motivo === "quimioterapico"} onChange={() => atualizar("motivo", "quimioterapico")} />
-          Tratamento quimioterápico
-         </label>
-         <label className={style.radioOpcao}>
-          <input type="radio" name="motivo" value="alopecia" checked={form.motivo === "alopecia"} onChange={() => atualizar("motivo", "alopecia")} />
-          Alopecia Areata
-         </label>
-         <label className={style.radioOpcao}>
-          <input type="radio" name="motivo" value="outros" checked={form.motivo === "outros"} onChange={() => atualizar("motivo", "outros")} />
-          Outros
-         </label>
-        </div>
+         <div className={style.radioGroup}>
+          <label className={style.radioOpcao}>
+           <input type="radio" name="motivo" value="quimioterapico" checked={form.motivo === "quimioterapico"} onChange={() => atualizar("motivo", "quimioterapico")} />
+           Tratamento quimioterápico
+          </label>
+          <label className={style.radioOpcao}>
+           <input type="radio" name="motivo" value="alopecia" checked={form.motivo === "alopecia"} onChange={() => atualizar("motivo", "alopecia")} />
+           Alopecia Areata
+          </label>
+          <label className={style.radioOpcao}>
+           <input type="radio" name="motivo" value="lupus" checked={form.motivo === "lupus"} onChange={() => atualizar("motivo", "lupus")} />
+           Lupus
+          </label>
+          <label className={style.radioOpcao}>
+           <input type="radio" name="motivo" value="outros" checked={form.motivo === "outros"} onChange={() => atualizar("motivo", "outros")} />
+           Outros
+          </label>
+         </div>
        </div>
 
        <label className={style.campoSimples}>
         Em caso de tratamento quimioterápico, qual o tipo de câncer *
-        <select {...campo("tipoCancer")}>
-         <option value="" disabled>Selecione o tipo</option>
-         <option value="mama">Mama</option>
-         <option value="prostata">Próstata</option>
-         <option value="pulmao">Pulmão</option>
-         <option value="outro">Outro</option>
-        </select>
+         <select {...campo("tipoCancer")}>
+          <option value="" disabled>Selecione o tipo</option>
+          <option value="mama">Mama</option>
+          <option value="ovario">Ovário</option>
+          <option value="leucemia">Leucemia</option>
+          <option value="pulmao">Pulmão</option>
+          <option value="linfomas">Linfomas</option>
+          <option value="outro">Outro</option>
+         </select>
        </label>
 
        <label className={style.campoSimples}>
