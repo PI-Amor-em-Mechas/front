@@ -212,9 +212,7 @@ function FormularioPeruca({irParaDashboard}) {
   } catch (erro) {
    setDocumento(progresso.current.documento ?? null);
   setArquivosBloqueados(Boolean(progresso.current.dadosMedicosOk));
-  if (erro.aguardandoValidacao) {
-   setErroEnvio(null);
-  } else if (erro instanceof EnvioFormularioError) {
+  if (erro instanceof EnvioFormularioError) {
     const detalhes = Object.values(erro.campos).join("; ");
     setErroEnvio(`Falha na etapa "${erro.etapa}": ${erro.message}${detalhes ? " (" + detalhes + ")" : ""}`);
    } else {
@@ -310,7 +308,6 @@ function FormularioPeruca({irParaDashboard}) {
     <strong>{documento.nomeOriginal || documento.nome}: {documento.statusValidacao}</strong>
     {documento.statusValidacao === "PENDENTE" && <p>Arquivo recebido. Aguardando validação.</p>}
     {documento.statusValidacao === "REJEITADO" && <p>Documento rejeitado: {documento.observacaoValidacao || "Envie um novo documento."}</p>}
-    {documento.statusValidacao === "APROVADO" && <p>Documento aprovado. Você pode concluir a solicitação.</p>}
    </div>
   </div>
  );
@@ -323,7 +320,7 @@ function FormularioPeruca({irParaDashboard}) {
      <h1 className={style.tituloSucesso}>
       Formulário preenchido e enviado com sucesso.
      </h1>
-     <p className={style.subtituloSucesso}>Seu pedido será revisado para o envio</p>
+     <p className={style.subtituloSucesso}>A equipe vai analisar o seu relatório médico antes do envio do kit.</p>
 
      <div className={style.avaliacao}>
       {avaliacaoEnviada ? (
@@ -766,7 +763,7 @@ function FormularioPeruca({irParaDashboard}) {
           {erroEnvio && <p role="alert" className={style.erroEnvio}>{erroEnvio}</p>}
        <div className={style.acoes}>
             <button className={style.botaoVoltar} onClick={voltar} disabled={enviando}>Voltar</button>
-            <button className={style.botaoAvancar} onClick={enviarFormulario} disabled={enviando || validando || Object.values(errosArquivos).some(Boolean)}>{enviando ? "Enviando..." : documento ? "Verificar e concluir solicitação" : "Enviar Formulário"}</button>
+            <button className={style.botaoAvancar} onClick={enviarFormulario} disabled={enviando || validando || Object.values(errosArquivos).some(Boolean)}>{enviando ? "Enviando..." : documento ? "Tentar concluir novamente" : "Enviar Formulário"}</button>
        </div>
       </div>
      </>

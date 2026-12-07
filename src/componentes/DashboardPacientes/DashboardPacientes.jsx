@@ -11,6 +11,12 @@ import "./DashboardPacientes.css";
 
 const TAMANHO_PAGINA = 20;
 
+// Quem não tem câncer é identificado pelo motivo da solicitação
+function tratamentoDe(paciente) {
+    const { tipoCancer, motivo } = paciente.dadosMedicos ?? {};
+    return (tipoCancer && tipoCancer !== "Não se aplica" ? tipoCancer : motivo) ?? null;
+}
+
 function DashboardPacientes({ irParaFormulario, irParaMadrinhas, irParaEnvios, irParaDocumentos, irParaSolicitacoes, sair }) {
     const [pagina, setPagina] = useState(0);
     const [resultado, setResultado] = useState({ content: [], totalPages: 0, totalElements: 0 });
@@ -107,7 +113,7 @@ function DashboardPacientes({ irParaFormulario, irParaMadrinhas, irParaEnvios, i
 
                 const contadorTratamentos = {};
                 for (const p of pacientesTodosRef.current) {
-                    const t = p.dadosMedicos?.tipoCancer ?? p.dadosMedicos?.motivo ?? null;
+                    const t = tratamentoDe(p);
                     if (!t) continue;
                     const chave = String(t).trim();
                     contadorTratamentos[chave] = (contadorTratamentos[chave] ?? 0) + 1;
@@ -115,14 +121,14 @@ function DashboardPacientes({ irParaFormulario, irParaMadrinhas, irParaEnvios, i
                 const entries = Object.entries(contadorTratamentos).map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v);
                 if (entries.length) {
                     const top = entries[0];
-                    const totalConsiderados = pacientesTodosRef.current.filter((p) => (p.dadosMedicos?.tipoCancer ?? p.dadosMedicos?.motivo)).length || 1;
+                    const totalConsiderados = pacientesTodosRef.current.filter((p) => (tratamentoDe(p))).length || 1;
                     const percentualTrat = Math.round((top.v / totalConsiderados) * 100);
                     setKpiTratamento({ label: top.k, percentual: percentualTrat });
                 } else {
                     setKpiTratamento({ label: null, percentual: null });
                 }
 
-                const tratamentos = [...new Set(pacientesTodosRef.current.map((p) => p.dadosMedicos?.tipoCancer ?? p.dadosMedicos?.motivo).filter(Boolean))].sort();
+                const tratamentos = [...new Set(pacientesTodosRef.current.map((p) => tratamentoDe(p)).filter(Boolean))].sort();
                 setTratamentosDisponiveis(tratamentos);
                 const statusSet = [...new Set(pacientesTodosRef.current.map((p) => p.statusSolicitacao ?? p.status ?? "").filter(Boolean))].sort();
                 setStatusDisponiveis(statusSet);
@@ -156,7 +162,7 @@ function DashboardPacientes({ irParaFormulario, irParaMadrinhas, irParaEnvios, i
                     });
                 }
                 if (filtroTratamento) {
-                    filtrados = filtrados.filter((p) => (p.dadosMedicos?.tipoCancer ?? p.dadosMedicos?.motivo) === filtroTratamento);
+                    filtrados = filtrados.filter((p) => (tratamentoDe(p)) === filtroTratamento);
                 }
                 if (filtroStatus) {
                     filtrados = filtrados.filter((p) => (p.statusSolicitacao ?? p.status) === filtroStatus);
@@ -233,7 +239,7 @@ function DashboardPacientes({ irParaFormulario, irParaMadrinhas, irParaEnvios, i
                                         <td>#{paciente.id}</td>
                                         <td><strong>{paciente.nomeCompleto ?? "Sem nome"}</strong><br /><span>{paciente.email ?? "-"}</span></td>
                                         <td>{paciente.dtPedido ? new Date(`${paciente.dtPedido}T00:00:00`).toLocaleDateString("pt-BR") : "-"}</td>
-                                        <td>{paciente.dadosMedicos?.tipoCancer ?? paciente.dadosMedicos?.motivo ?? "-"}</td>
+                                        <td>{tratamentoDe(paciente) ?? "-"}</td>
                                         <td>{[paciente.endereco?.cidade, paciente.endereco?.estado].filter(Boolean).join(" / ") || "-"}</td>
                                     </tr>
                                 ))}

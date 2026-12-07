@@ -43,10 +43,11 @@ test("fluxo público envia relatório com contexto temporário sem role administ
       temFilhos: "nao", complemento: "Bloco B",
     };
     const progresso = {};
-    await assert.rejects(() => enviarSolicitacao(form, progresso), /encaminhado para análise/);
+    await enviarSolicitacao(form, progresso);
     assert.deepEqual(chamadas.map(({ method, url }) => `${method} ${url}`), [
-      "post /enderecos", "post /solicitantes", "post /formulario-solicitacao-peruca", "post /arquivos", "post /arquivos",
+      "post /enderecos", "post /solicitantes", "post /formulario-solicitacao-peruca", "post /arquivos", "post /arquivos", "post /dados-medicos",
     ]);
+    assert.equal(chamadas[5].headers["X-Application-Token"], "temporario");
     assert.equal(uploads[0].get("pacienteId"), "2");
     assert.equal(uploads[0].get("tipo"), "RELATORIO_MEDICO");
     assert.equal(uploads[1].get("pacienteId"), "2");
@@ -57,7 +58,7 @@ test("fluxo público envia relatório com contexto temporário sem role administ
     assert.equal(progresso.pacienteId, 2);
     assert.equal(progresso.applicationToken, undefined);
     const totalChamadas = chamadas.length;
-    await assert.rejects(() => enviarSolicitacao(form, progresso), /encaminhado para análise/);
+    await enviarSolicitacao(form, progresso);
     assert.equal(chamadas.length, totalChamadas);
     await assert.rejects(() => enviarRelatorioPublico(form.arquivoRelatorio, 2), /autorizar/);
     await assert.rejects(() => enviarRelatorioPublico(form.arquivoRelatorio, null, "temporario"), /identificar/);

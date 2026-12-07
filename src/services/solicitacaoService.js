@@ -41,11 +41,6 @@ async function upload(etapa, arquivo, tipo, pacienteId) {
 }
 
 async function uploadRelatorio(progresso, arquivo) {
-  if (progresso.documento?.statusValidacao === "PENDENTE") {
-    const erro = new EnvioFormularioError("relatório médico", "Relatório enviado com sucesso e encaminhado para análise.");
-    erro.aguardandoValidacao = true;
-    throw erro;
-  }
   if (!progresso.applicationToken) {
     throw new EnvioFormularioError("relatório médico", "Não foi possível autorizar o envio do relatório médico. Tente novamente ou entre em contato com o atendimento.");
   }
@@ -128,17 +123,6 @@ export async function enviarSolicitacao(f, progresso) {
     }
   }
 
-  
-  // Se o laudo foi enviado e está pendente de validação, interrompemos o fluxo
-  // A intenção é não cadastrar dados médicos nem kit até que o laudo esteja aprovado.
-  if (progresso.documento?.statusValidacao === "PENDENTE") {
-    const erro = new EnvioFormularioError("relatório médico", "Relatório enviado com sucesso e encaminhado para análise.");
-    erro.aguardandoValidacao = true;
-    // remover applicationToken do progresso para que o chamador não mantenha a autorização temporária
-    delete progresso.applicationToken;
-    throw erro;
-  }
-
   if (!progresso.dadosMedicosOk) {
     await post("dados médicos", "/dados-medicos", {
       motivo: f.motivo,
@@ -155,18 +139,8 @@ export async function enviarSolicitacao(f, progresso) {
     progresso.dadosMedicosOk = true;
   }
 
-  if (!progresso.kitOk) {
-    await post("kit amor", "/kits", {
-      // O formulário não pergunta a cor da peruca e o backend exige o campo.
-      corPeruca: "A definir",
-      pacienteId: progresso.pacienteId,
-      solicitanteId: progresso.solicitanteId,
-    }, {
-      headers: { "X-Application-Token": progresso.applicationToken },
-    });
-    progresso.kitOk = true;
-  }
-  
+  // O kit é criado pela API quando a equipe aprova o laudo.
+  delete progresso.applicationToken;
 }
 
 /**
