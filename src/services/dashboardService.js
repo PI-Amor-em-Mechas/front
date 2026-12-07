@@ -5,6 +5,11 @@ export async function listarMadrinhas() {
   return Array.isArray(data) ? data : [];
 }
 
+export async function buscarRegistrosMadrinha(id) {
+  const { data } = await api.get(`/madrinhas/${id}/registros`);
+  return data;
+}
+
 export async function cadastrarMadrinha(madrinha) {
   const { data } = await api.post("/madrinhas", madrinha);
   return data;

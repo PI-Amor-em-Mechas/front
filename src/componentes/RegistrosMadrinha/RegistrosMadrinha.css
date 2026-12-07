@@ -1,0 +1,6 @@
+.modalRegistros { max-height: 85vh; overflow-y: auto; color: #222; }
+.modalRegistros h2 { font-size: 16px; margin: 18px 0 8px; color: #E91E63; }
+.modalRegistros table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.modalRegistros th, .modalRegistros td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f3c6d6; }
+.modalRegistros .entrada { color: #15803d; font-weight: 600; }
+.modalRegistros .saida { color: #b91c1c; font-weight: 600; }

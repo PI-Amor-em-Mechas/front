@@ -7,6 +7,7 @@ import CardInfo from "../CardInfo/CardInfo";
 import Filtros from "../Filtros/Filtros";
 import Tabela from "../Tabela/Tabela";
 import CadastroMadrinha from "../CadastroMadrinha/CadastroMadrinha";
+import RegistrosMadrinha from "../RegistrosMadrinha/RegistrosMadrinha";
 import { listarMadrinhas, removerMadrinha } from "../../services/dashboardService";
 
 function normalizarStatus(status) {
@@ -29,6 +30,7 @@ function formatarDuracao(minutos) {
 function DashboardMadrinhas({ irParaFormulario, irParaEnvios, irParaPacientes, irParaDocumentos, irParaSolicitacoes, sair }) {
   const [mostrarModal, setMostrarModal] = useState(false);
   const [madrinhaEmEdicao, setMadrinhaEmEdicao] = useState(null);
+  const [madrinhaDosPontos, setMadrinhaDosPontos] = useState(null);
   const [madrinhas, setMadrinhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -92,8 +94,10 @@ function DashboardMadrinhas({ irParaFormulario, irParaEnvios, irParaPacientes, i
           madrinhas={madrinhasFiltradas}
           aoEditar={(madrinha) => { setMadrinhaEmEdicao(madrinha); setMostrarModal(true); }}
           aoExcluir={excluirMadrinha}
+          aoVerPontos={setMadrinhaDosPontos}
         />}
       </main>
+      {madrinhaDosPontos && <RegistrosMadrinha madrinha={madrinhaDosPontos} fechar={() => setMadrinhaDosPontos(null)} />}
       {mostrarModal && <CadastroMadrinha
         madrinha={madrinhaEmEdicao}
         fecharModal={() => setMostrarModal(false)}

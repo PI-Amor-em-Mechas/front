@@ -1,6 +1,6 @@
 import "./LinhaTabela.css";
 
-function LinhaTabela({ dados, tipo, aoEditar, aoExcluir }) {
+function LinhaTabela({ dados, tipo, aoEditar, aoExcluir, aoVerPontos }) {
     const classeStatus = dados.status.toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -36,6 +36,7 @@ function LinhaTabela({ dados, tipo, aoEditar, aoExcluir }) {
             </td>
 
             <td className="acoes">
+                {aoVerPontos && <button type="button" className="btn-editar" onClick={aoVerPontos}>Pontos</button>}
                 <button type="button" className="btn-editar" onClick={aoEditar}>Editar</button>
                 <button type="button" className="btn-excluir" onClick={aoExcluir}>Excluir</button>
             </td>

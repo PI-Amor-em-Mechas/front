@@ -17,7 +17,7 @@ function formatarStatus(status) {
     return statusConhecidos[valor.trim().toLowerCase()] ?? (valor || "-");
 }
 
-function Tabela({ madrinhas, aoEditar, aoExcluir }) {
+function Tabela({ madrinhas, aoEditar, aoExcluir, aoVerPontos }) {
     return (
         <div className="containerTabela">
             <div className="tabela">
@@ -51,6 +51,7 @@ function Tabela({ madrinhas, aoEditar, aoExcluir }) {
                                 tipo="madrinhas"
                                 aoEditar={() => aoEditar(madrinha)}
                                 aoExcluir={() => aoExcluir(madrinha)}
+                                aoVerPontos={() => aoVerPontos(madrinha)}
                             />
                         ))}
                         {madrinhas.length === 0 && <tr><td colSpan="7">Nenhuma madrinha encontrada.</td></tr>}
