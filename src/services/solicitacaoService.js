@@ -76,7 +76,7 @@ export async function enviarSolicitacao(f, progresso) {
   if (!progresso.solicitanteId) {
     const solicitante = await post("solicitante", "/solicitantes", {
       nomeCompleto: f.nomeSolicitante,
-      rg: f.rgSolicitante,
+      rg: String(f.rgSolicitante ?? "").replace(/[^0-9X]/gi, ""), // sem a máscara
     });
     progresso.solicitanteId = solicitante.id;
   }
@@ -89,7 +89,7 @@ export async function enviarSolicitacao(f, progresso) {
       email: f.email,
       cel: f.celular,
       dtNasc: f.dataNascimento,
-      cpf: f.cpf,
+      cpf: String(f.cpf ?? "").replace(/\D/g, ""), // sem a máscara
       estadoCivil: f.estadoCivil,
       temFilhos,
       qtdFilhos: idadesFilhos.length,

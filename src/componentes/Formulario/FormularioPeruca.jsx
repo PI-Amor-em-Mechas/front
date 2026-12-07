@@ -80,6 +80,24 @@ function FormularioPeruca({irParaDashboard}) {
   return { value: form[nome], onChange: (e) => atualizar(nome, e.target.value) };
  }
 
+ // Máscara 123.456.789-00
+ function alterarCpf(texto) {
+  const d = texto.replace(/\D/g, "").slice(0, 11);
+  atualizar("cpf", d
+   .replace(/^(\d{3})(\d)/, "$1.$2")
+   .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+   .replace(/\.(\d{3})(\d)/, ".$1-$2"));
+ }
+
+ // Máscara 12.345.678-9 (o último dígito pode ser X)
+ function alterarRg(texto) {
+  const d = texto.toUpperCase().replace(/[^0-9X]/g, "").slice(0, 9);
+  atualizar("rgSolicitante", d
+   .replace(/^(\d{2})(\d)/, "$1.$2")
+   .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+   .replace(/\.(\d{3})([\dX])/, ".$1-$2"));
+ }
+
  // Formata enquanto digita (12345-678) e consulta o ViaCEP quando completar 8 dígitos.
  function alterarCep(texto) {
   const digitos = texto.replace(/\D/g, "").slice(0, 8);
@@ -437,7 +455,7 @@ function FormularioPeruca({irParaDashboard}) {
         </label>
         <label className={style.campo}>
          CPF *
-         <input type="text" placeholder="Ex. 123.456.789-11" {...campo("cpf")} />
+         <input type="text" inputMode="numeric" maxLength={14} placeholder="Ex. 123.456.789-11" value={form.cpf} onChange={(e) => alterarCpf(e.target.value)} />
         </label>
         <label className={style.campo}>
          CEP *
@@ -753,7 +771,7 @@ function FormularioPeruca({irParaDashboard}) {
 
        <label className={style.campoSimples}>
         RG do Solicitante*
-        <input type="text" placeholder="Ex. 12.345.678-9" {...campo("rgSolicitante")} />
+        <input type="text" maxLength={12} placeholder="Ex. 12.345.678-9" value={form.rgSolicitante} onChange={(e) => alterarRg(e.target.value)} />
        </label>
       </section>
 
