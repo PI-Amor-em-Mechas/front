@@ -64,8 +64,8 @@ function CadastroMadrinha({ fecharModal, aoSalvar, madrinha = null }) {
                         <input required value={form.nomeCompleto} onChange={(evento) => alterar("nomeCompleto", evento.target.value)} />
                     </label>
                     <label>
-                        <span>E-mail *</span>
-                        <input type="email" required value={form.email} onChange={(evento) => alterar("email", evento.target.value)} />
+                        <span>E-mail {form.colaboradorId ? "" : "*"}</span>
+                        <input type="email" required={!form.colaboradorId} value={form.email} onChange={(evento) => alterar("email", evento.target.value)} />
                     </label>
                     <label>
                         <span>Horas voluntárias *</span>

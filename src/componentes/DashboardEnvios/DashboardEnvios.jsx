@@ -3,8 +3,9 @@ import Navbar from "../Navbar/Navbar";
 import Header from "../Header/Header";
 import CardInfo from "../CardInfo/CardInfo";
 import RankingRegioes from "../RankingRegioes/RankingRegioes";
-import { listarKits, listarTodosPacientes } from "../../services/dashboardService";
+import { atualizarEntregaKit, listarKits, listarTodosPacientes, removerKit } from "../../services/dashboardService";
 import "../DashboardMadrinhas/DashboardMadrinhas.css";
+import "../CadastroMadrinha/CadastroMadrinha.css";
 import "./DashboardEnvios.css";
 
 function normalizarStatus(status) {
@@ -84,10 +85,12 @@ function DashboardEnvios({ irParaFormulario, irParaMadrinhas, irParaPacientes, i
     const [pagina, setPagina] = useState(1);
     const [selecionados, setSelecionados] = useState([]);
     const carregamentoRef = useRef(null);
+    const [edicao, setEdicao] = useState(null);
+    const [salvando, setSalvando] = useState(false);
 
     useEffect(() => {
         let ativo = true;
-        carregamentoRef.current ??= Promise.allSettled([listarKits(), listarTodosPacientes()]);
+        carregamentoRef.current ??= Promise.allSettled([listarKits(), listarTodosPacientes(100, { includeAllStatuses: true })]);
         carregamentoRef.current
             .then(([resultadoKits, resultadoPacientes]) => {
                 if (!ativo) return;
@@ -155,6 +158,47 @@ function DashboardEnvios({ irParaFormulario, irParaMadrinhas, irParaPacientes, i
         setSelecionados((atuais) => atuais.includes(id)
             ? atuais.filter((selecionado) => selecionado !== id)
             : [...atuais, id]);
+    }
+
+    function abrirEdicao(envio) {
+        const kit = kits.find((item) => item.id === envio.key);
+        setErro("");
+        setEdicao({
+            id: envio.key,
+            cliente: envio.cliente,
+            corPeruca: kit?.corPeruca ?? "",
+            statusEntrega: kit?.statusEntrega ?? "PREPARANDO",
+        });
+    }
+
+    async function salvarEdicao(evento) {
+        evento.preventDefault();
+        setSalvando(true);
+        setErro("");
+        try {
+            const atualizado = await atualizarEntregaKit(edicao.id, {
+                corPeruca: edicao.corPeruca,
+                statusEntrega: edicao.statusEntrega,
+            });
+            setKits((atuais) => atuais.map((kit) => (kit.id === atualizado.id ? atualizado : kit)));
+            setEdicao(null);
+        } catch (error_) {
+            setErro(error_.response?.data?.erro ?? "Não foi possível salvar o envio.");
+        } finally {
+            setSalvando(false);
+        }
+    }
+
+    async function excluirEnvio(envio) {
+        if (!window.confirm(`Deseja excluir o kit #${envio.id} de ${envio.cliente}?`)) return;
+        setErro("");
+        try {
+            await removerKit(envio.key);
+            setKits((atuais) => atuais.filter((kit) => kit.id !== envio.key));
+            setSelecionados((atuais) => atuais.filter((id) => id !== envio.key));
+        } catch (error_) {
+            setErro(error_.response?.data?.erro ?? "Não foi possível excluir o envio.");
+        }
     }
 
     function renderGrafico(titulo, dados, cor, unidade) {
@@ -276,8 +320,8 @@ function DashboardEnvios({ irParaFormulario, irParaMadrinhas, irParaPacientes, i
                                         <td>{envio.produto}</td><td>{envio.estado}</td><td>{envio.cidade}</td><td>{envio.data}</td>
                                         <td><span className={`status status-${envio.status.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-")}`}>{envio.status}</span></td>
                                         <td className="acoes">
-                                            <button className="btn-editar" type="button">Editar</button>
-                                            <button className="btn-excluir" type="button">Excluir</button>
+                                            <button className="btn-editar" type="button" onClick={() => abrirEdicao(envio)}>Editar</button>
+                                            <button className="btn-excluir" type="button" onClick={() => excluirEnvio(envio)}>Excluir</button>
                                         </td>
                                     </tr>
                                 ))}
@@ -298,6 +342,38 @@ function DashboardEnvios({ irParaFormulario, irParaMadrinhas, irParaPacientes, i
                     </footer>
                 </section>
             </main>
+            {edicao && (
+                <div className="fundoModal">
+                    <form className="modal" onSubmit={salvarEdicao}>
+                        <button type="button" className="fechar" onClick={() => setEdicao(null)}>×</button>
+                        <h1>Editar envio #{edicao.id}</h1>
+                        <p>{edicao.cliente}</p>
+                        <div className="formularioMadrinha">
+                            <label>
+                                <span>Cor da peruca *</span>
+                                <input required maxLength={45} value={edicao.corPeruca}
+                                    onChange={(evento) => setEdicao({ ...edicao, corPeruca: evento.target.value })} />
+                            </label>
+                            <label>
+                                <span>Status da entrega *</span>
+                                <select value={edicao.statusEntrega}
+                                    onChange={(evento) => setEdicao({ ...edicao, statusEntrega: evento.target.value })}>
+                                    <option value="PREPARANDO">Preparando</option>
+                                    <option value="EM_TRANSITO">Em trânsito</option>
+                                    <option value="ENTREGUE">Entregue</option>
+                                </select>
+                            </label>
+                        </div>
+                        {erro && <p className="erroCadastro" role="alert">{erro}</p>}
+                        <div className="botoesModal">
+                            <button type="button" className="botaoVoltar" onClick={() => setEdicao(null)}>Cancelar</button>
+                            <button type="submit" className="botaoCadastrar" disabled={salvando}>
+                                {salvando ? "Salvando..." : "Salvar alterações"}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </div>
     );
 }

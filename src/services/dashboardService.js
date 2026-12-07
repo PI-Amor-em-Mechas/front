@@ -19,6 +19,15 @@ export async function removerMadrinha(id) {
   await api.delete(`/madrinhas/${id}`);
 }
 
+export async function atualizarEntregaKit(id, entrega) {
+  const { data } = await api.patch(`/kits/${id}/entrega`, entrega);
+  return data;
+}
+
+export async function removerKit(id) {
+  await api.delete(`/kits/${id}`);
+}
+
 export async function listarKits() {
   const { data } = await api.get("/kits", { timeout: 30000 });
   return Array.isArray(data) ? data : data?.content ?? [];
